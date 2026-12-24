@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
-  AppsScriptConfigurationError,
-  AppsScriptRequestError,
-  AppsScriptTimeoutError,
+  DatabaseConfigurationError,
+  DatabaseRequestError,
+  DatabaseTimeoutError,
   authenticateEmployee,
-} from "@/lib/apps-script";
+} from "@/lib/sql-data";
 import {
   createSessionToken,
   SESSION_COOKIE,
@@ -56,27 +56,43 @@ export async function POST(request: Request) {
     response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);
     return response;
   } catch (error) {
-    if (error instanceof AppsScriptConfigurationError) {
+    if (error instanceof DatabaseConfigurationError) {
       return NextResponse.json(
         { message: "ระบบตรวจสอบบัญชียังไม่พร้อม กรุณาติดต่อผู้ดูแลระบบ" },
         { status: 503 },
       );
     }
 
-    if (error instanceof AppsScriptRequestError) {
+    if (error instanceof DatabaseRequestError) {
       return NextResponse.json(
         { message: "ไม่สามารถติดต่อระบบตรวจสอบบัญชีได้" },
         { status: 502 },
       );
     }
 
-    if (error instanceof AppsScriptTimeoutError) {
+    if (error instanceof DatabaseTimeoutError) {
       return NextResponse.json(
         { message: "ระบบตรวจสอบบัญชีตอบช้า กรุณาลองใหม่อีกครั้ง" },
         { status: 504 },
       );
     }
 
+    const databaseCode = error && typeof error === "object" && "code" in error
+      ? String(error.code) : "";
+    if (databaseCode === "ELOGIN") {
+      console.error("SQL Server rejected its configured login");
+      return NextResponse.json(
+        { message: "ระบบเชื่อมถึงฐานข้อมูลแล้ว แต่บัญชี SQL ถูกปฏิเสธ กรุณาให้ผู้ดูแลตรวจสอบข้อมูลบัญชี" },
+        { status: 503 },
+      );
+    }
+    if (["ETIMEOUT", "ESOCKET", "ECONNREFUSED", "ENOTFOUND"].includes(databaseCode)) {
+      console.error("SQL Server login unavailable", databaseCode);
+      return NextResponse.json(
+        { message: "ติดต่อฐานข้อมูลไม่ได้ กรุณาเชื่อมต่อ VPN บริษัทแล้วลองใหม่" },
+        { status: 503 },
+      );
+    }
     console.error("Login failed", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
       { message: "ไม่สามารถเข้าสู่ระบบได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง" },

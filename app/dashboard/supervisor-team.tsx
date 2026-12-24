@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { SupervisorReport } from "@/lib/apps-script";
+import type { SupervisorReport } from "@/lib/sql-data";
 import styles from "./supervisor-team.module.css";
 
 function workName(value: string) {

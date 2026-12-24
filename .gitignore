@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Internal Google Sheets links, including per-supervisor evaluation files
 /docs/SHEET_LINKS.local.md
+
+# HR data dictionary workbook contains employee personal data
+/docs/data-dictionary/Data Structure.xlsx

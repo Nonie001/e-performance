@@ -45,6 +45,7 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ employeeId: employeeId.trim(), password }),
+        signal: AbortSignal.timeout(6000),
       });
       const data = (await response.json()) as { message?: string; next?: string };
 

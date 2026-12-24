@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { getEmployeeProfile, getSupervisorDashboard, type EmployeeProfile } from "@/lib/apps-script";
+import { getEmployeeProfile, getSupervisorDashboard, type EmployeeProfile } from "@/lib/sql-data";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import SupervisorTeam from "./supervisor-team";
 import styles from "./dashboard.module.css";

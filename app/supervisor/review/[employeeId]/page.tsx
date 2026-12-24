@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
-import { getSupervisorReview } from "@/lib/apps-script";
+import { getSupervisorReview } from "@/lib/sql-data";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import styles from "./review.module.css";
 

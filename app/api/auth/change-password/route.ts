@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
-  AppsScriptConfigurationError,
-  AppsScriptRequestError,
-  AppsScriptTimeoutError,
+  DatabaseConfigurationError,
+  DatabaseRequestError,
+  DatabaseTimeoutError,
   changeEmployeePassword,
-} from "@/lib/apps-script";
+} from "@/lib/sql-data";
 import {
   createSessionToken,
   SESSION_COOKIE,
@@ -73,24 +73,39 @@ export async function POST(request: Request) {
     response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);
     return response;
   } catch (error) {
-    if (error instanceof AppsScriptConfigurationError) {
+    if (error instanceof DatabaseConfigurationError) {
       return NextResponse.json(
-        { message: "ระบบยังไม่ได้ตั้งค่าการเชื่อมต่อ Google Apps Script" },
+        { message: "ระบบยังไม่ได้ตั้งค่าการเชื่อมต่อฐานข้อมูล" },
         { status: 503 },
       );
     }
 
-    if (error instanceof AppsScriptRequestError) {
+    if (error instanceof DatabaseRequestError) {
       return NextResponse.json(
         { message: error.message },
         { status: 502 },
       );
     }
 
-    if (error instanceof AppsScriptTimeoutError) {
+    if (error instanceof DatabaseTimeoutError) {
       return NextResponse.json(
         { message: "ระบบบันทึกรหัสผ่านตอบช้า กรุณาลองเข้าสู่ระบบด้วยรหัสใหม่ก่อน" },
         { status: 504 },
+      );
+    }
+
+    const databaseCode = error && typeof error === "object" && "code" in error
+      ? String(error.code) : "";
+    if (databaseCode === "ELOGIN") {
+      return NextResponse.json(
+        { message: "ระบบเชื่อมถึงฐานข้อมูลแล้ว แต่บัญชี SQL ถูกปฏิเสธ กรุณาให้ผู้ดูแลตรวจสอบข้อมูลบัญชี" },
+        { status: 503 },
+      );
+    }
+    if (["ETIMEOUT", "ESOCKET", "ECONNREFUSED", "ENOTFOUND"].includes(databaseCode)) {
+      return NextResponse.json(
+        { message: "ติดต่อฐานข้อมูลไม่ได้ กรุณาเชื่อมต่อ VPN บริษัทแล้วลองใหม่" },
+        { status: 503 },
       );
     }
 
